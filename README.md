@@ -5,7 +5,7 @@ This script fetches your Cursor AI usage information from the billing dashboard 
 ## Usage
 
 1. Export your browser cookies to `cookies.txt` in Netscape format
-2. Run the script: `uv run fetch_cursor.py`
+2. Run the script: `uv run main.py` or `make run`, or install via `make add-zsh-alias` and run `cursor-usage`
 
 ## Requirements
 
