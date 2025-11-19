@@ -20,6 +20,7 @@ import subprocess
 import time
 import contextlib
 import logging
+import glob
 from io import StringIO
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
@@ -31,6 +32,21 @@ from webdriver_manager.chrome import ChromeDriverManager
 logging.getLogger('selenium').setLevel(logging.CRITICAL)
 logging.getLogger('urllib3').setLevel(logging.CRITICAL)
 logging.getLogger('WDM').setLevel(logging.CRITICAL)
+
+
+def find_latest_cookies_file():
+    """Find the most recent cookies file matching *cookies*.txt pattern"""
+    # Get the directory where main.py is located
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    # Search in the script directory
+    pattern = os.path.join(script_dir, '*cookies*.txt')
+    matching_files = glob.glob(pattern)
+    
+    if not matching_files:
+        return None
+    
+    # Return the file with the most recent modification time
+    return max(matching_files, key=os.path.getmtime)
 
 
 def find_chrome_path():
@@ -90,12 +106,20 @@ def main():
     parser.add_argument(
         '--cookies',
         type=str,
-        default='cookies.txt',
-        help='Path to cookies file (default: cookies.txt)'
+        default=None,
+        help='Path to cookies file (default: auto-detect most recent *cookies*.txt file)'
     )
     args = parser.parse_args()
     
-    cookies_file = args.cookies
+    # If cookies file not specified, find the most recent one
+    if args.cookies:
+        cookies_file = args.cookies
+    else:
+        cookies_file = find_latest_cookies_file()
+        if not cookies_file:
+            print("Error: No cookies file found matching pattern *cookies*.txt", file=sys.stderr)
+            sys.exit(1)
+        print(f"Using cookies file: {cookies_file}", file=sys.stderr)
     
     # Check if cookies file exists
     if not os.path.exists(cookies_file):
